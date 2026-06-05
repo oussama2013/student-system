@@ -1,0 +1,1298 @@
+[إستمارة إختيار مذكرات التخرج.html](https://github.com/user-attachments/files/28635878/default.html)
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المذكرات - بدون بريد إلكتروني</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        .card {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        h2, h3 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 8px; margin-top: 0; }
+        label { font-weight: bold; display: block; margin-top: 12px; color: #34495e; }
+        input, select, textarea {
+            width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 12px;
+            border: 1px solid #bdc3c7; border-radius: 8px; font-size: 14px;
+        }
+        textarea { font-family: monospace; resize: vertical; }
+        button {
+            background: #3498db; color: white; padding: 10px 16px;
+            border: none; border-radius: 8px; cursor: pointer; font-size: 14px;
+            margin-left: 8px; margin-top: 5px;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-success { background: #27ae60; }
+        .btn-danger { background: #e74c3c; }
+        .btn-warning { background: #f39c12; }
+        .btn-info { background: #1abc9c; }
+        .btn-purple { background: #9b59b6; }
+        .btn-secondary { background: #95a5a6; }
+        table {
+            width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px;
+            overflow-x: auto;
+            display: block;
+        }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: middle; }
+        th { background: #34495e; color: white; }
+        .message { padding: 10px; border-radius: 8px; margin-top: 15px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .admin-panel { background: #ecf0f1; padding: 15px; border-radius: 10px; margin-top: 15px; }
+        .flex-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { flex: 1; padding-left: 40px; }
+        .password-wrapper i { position: absolute; left: auto; right: 12px; cursor: pointer; color: #7f8c8d; font-size: 18px; }
+        .delete-btn { background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+        .edit-btn { background: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-left: 5px; }
+        .approve-btn { background: #27ae60; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-left: 5px; }
+        .delete-btn:hover { background: #c0392b; }
+        .edit-btn:hover { background: #e67e22; }
+        .approve-btn:hover { background: #219653; }
+        .section-box { background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .section-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #2c3e50; }
+        .counter-badge { background: #27ae60; color: white; padding: 2px 8px; border-radius: 20px; font-size: 12px; margin-right: 5px; }
+        .records-container { max-height: 500px; overflow-y: auto; }
+        .tab-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab-btn { background: #ecf0f1; color: #2c3e50; }
+        .tab-btn.active { background: #3498db; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .search-result-card {
+            background: #f8f9fa;
+            border-right: 4px solid #3498db;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close-modal { float: left; cursor: pointer; font-size: 24px; color: #999; }
+        .close-modal:hover { color: #333; }
+        .search-box { margin-bottom: 15px; padding: 8px; border: 1px solid #bdc3c7; border-radius: 8px; width: 100%; max-width: 300px; }
+        .request-card, .title-request-card {
+            background: #f8f9fa;
+            border-right: 4px solid #f39c12;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        .request-card.resolved, .title-request-card.approved { border-right-color: #27ae60; background: #e8f5e9; }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .status-pending { background: #f39c12; color: white; }
+        .status-approved { background: #27ae60; color: white; }
+        .status-rejected { background: #e74c3c; color: white; }
+        .complaint-section {
+            background: #fff3e0;
+            border: 1px solid #f39c12;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .add-title-section {
+            background: #e8f5e9;
+            border: 1px solid #27ae60;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0; }
+            .card { padding: 15px; }
+            table { font-size: 11px; }
+            th, td { padding: 5px; }
+            .flex-row { flex-direction: column; align-items: stretch; }
+            button { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h2>📝 تسجيل مذكرة تخرج</h2>
+        <div class="message info" style="margin-bottom:15px;">
+            ℹ️ ملاحظة: لا يمكن تسجيل نفس الطالب مرتين، ولا يمكن لشخص أن يكون زميلاً لأكثر من طالب واحد.
+        </div>
+        
+        <!-- نموذج البحث -->
+        <div style="background: #e8f4f8; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h4 style="margin: 0 0 10px 0;">🔍 البحث عن تسجيل سابق</h4>
+            <div class="flex-row">
+                <input type="text" id="searchName" placeholder="ابحث بأي معلومة: اسم، لقب، زميل..." style="flex:3">
+                <button id="searchRecordBtn" class="btn-info">🔍 بحث</button>
+                <button id="clearSearchBtn" class="btn-secondary">🗑️ مسح</button>
+            </div>
+            <div id="searchResult" style="margin-top: 15px; max-height: 300px; overflow-y: auto;"></div>
+        </div>
+        
+        <form id="studentForm">
+            <label>الاسم الشخصي:</label>
+            <input type="text" id="firstName" required placeholder="مثال: أحمد">
+            
+            <label>اللقب:</label>
+            <input type="text" id="lastName" required placeholder="مثال: محمدي">
+            
+            <label>اسم ولقب زميلك (إن وجد):</label>
+            <input type="text" id="partnerName" placeholder="اختياري">
+            
+            <label>التخصص:</label>
+            <select id="specialty" required><option value="">-- اختر تخصصك --</option></select>
+            
+            <label>عنوان المذكرة:</label>
+            <select id="titleSelect" required>
+                <option value="">-- اختر عنواناً --</option>
+            </select>
+            
+            <!-- إضافة عنوان جديد -->
+            <div class="add-title-section">
+                <div style="font-weight: bold; margin-bottom: 10px; color: #27ae60;">➕ لم تجد عنوانك؟ أضف عنواناً جديداً</div>
+                <div class="flex-row">
+                    <input type="text" id="newTitleInput" placeholder="أدخل عنوان المذكرة الجديد" style="flex:3">
+                    <button type="button" id="proposeNewTitleBtn" class="btn-purple">📝 اقتراح عنوان جديد</button>
+                </div>
+                <div id="newTitleMessage" style="font-size: 12px; color: #666; margin-top: 5px;"></div>
+            </div>
+            
+            <label>المشرف:</label>
+            <select id="supervisorSelect" required><option value="">-- اختر مشرفاً --</option></select>
+            
+            <button type="submit" class="btn-success">تسجيل المذكرة</button>
+        </form>
+        <div id="formMessage"></div>
+    </div>
+
+    <!-- قسم الشكاوى والطلبات -->
+    <div class="card complaint-section">
+        <h3>📢 طلبات التغيير</h3>
+        <p>إذا كنت قد سجلت مسبقاً وتريد تعديل بياناتك أو لديك طلب، املأ النموذج التالي:</p>
+        <form id="complaintForm">
+            <label>الاسم الكامل:</label>
+            <input type="text" id="complaintName" required placeholder="أحمد محمدي">
+            
+            <label>نوع الطلب:</label>
+            <select id="complaintType" required>
+                <option value="">-- اختر --</option>
+                <option value="تعديل بيانات">✏️ تعديل بيانات التسجيل</option>
+                <option value="إلغاء التسجيل">🗑️ إلغاء التسجيل</option>
+                <option value="طلب تغيير مشرف">👨‍🏫 طلب تغيير مشرف</option>
+                <option value="طلب تغيير زميل">👤 طلب تغيير زميل</option>
+                <option value="مشكلة تقنية">💻 مشكلة تقنية</option>
+                <option value="أخرى">📝 أخرى</option>
+            </select>
+            
+            <label>تفاصيل الطلب:</label>
+            <textarea id="complaintDetails" rows="4" required placeholder="اكتب تفاصيل طلبك هنا..."></textarea>
+            
+            <button type="submit" class="btn-warning">📨 إرسال الطلب</button>
+        </form>
+        <div id="complaintMessage"></div>
+    </div>
+
+    <div class="card">
+        <h2>🔐 لوحة الإدارة</h2>
+        <div class="flex-row">
+            <div class="password-wrapper" style="flex:2">
+                <input type="password" id="adminCode" placeholder="أدخل رمز الدخول">
+                <i class="fas fa-eye" id="togglePassword"></i>
+            </div>
+            <button id="loginAdminBtn" class="btn-info">دخول</button>
+            <button id="logoutAdminBtn" class="btn-danger" style="display:none;">تسجيل خروج</button>
+        </div>
+        <div id="adminPanel" style="display:none;">
+            <div class="admin-panel">
+                <h3>⚙️ إدارة البيانات</h3>
+                
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="students">📊 الطلاب المسجلين</button>
+                    <button class="tab-btn" data-tab="titleRequests">📝 طلبات العناوين الجديدة</button>
+                    <button class="tab-btn" data-tab="requests">📬 الطلبات</button>
+                    <button class="tab-btn" data-tab="specialties">📚 التخصصات</button>
+                    <button class="tab-btn" data-tab="supervisors">👨‍🏫 المشرفين</button>
+                    <button class="tab-btn" data-tab="titles">📖 العناوين</button>
+                </div>
+
+                <div id="tab-students" class="tab-content active">
+                    <div class="flex-row" style="margin-bottom: 15px;">
+                        <input type="text" id="searchStudentInput" placeholder="🔍 بحث..." class="search-box">
+                        <button id="exportExcelBtn" class="btn-success">📎 تصدير Excel</button>
+                        <button id="copyCSVBtn" class="btn-info">📋 نسخ CSV</button>
+                        <button id="refreshRecordsBtn" class="btn-warning">🔄 تحديث</button>
+                    </div>
+                    <div id="recordsTable" class="records-container"></div>
+                </div>
+
+                <div id="tab-titleRequests" class="tab-content">
+                    <div class="flex-row" style="margin-bottom: 15px;">
+                        <button id="exportTitleRequestsBtn" class="btn-success">📎 تصدير الطلبات</button>
+                        <button id="refreshTitleRequestsBtn" class="btn-warning">🔄 تحديث</button>
+                    </div>
+                    <div id="titleRequestsList" class="records-container"></div>
+                </div>
+
+                <div id="tab-requests" class="tab-content">
+                    <div class="flex-row" style="margin-bottom: 15px;">
+                        <button id="exportRequestsExcelBtn" class="btn-success">📎 تصدير الطلبات</button>
+                        <button id="refreshRequestsBtn" class="btn-warning">🔄 تحديث</button>
+                    </div>
+                    <div id="requestsList" class="records-container"></div>
+                </div>
+
+                <div id="tab-specialties" class="tab-content">
+                    <div class="section-box">
+                        <div class="flex-row">
+                            <input type="text" id="newSpecialty" placeholder="تخصص جديد" style="flex:2">
+                            <button id="addSpecialtyBtn">➕ إضافة تخصص</button>
+                        </div>
+                        <div id="specialtiesList" style="margin-top:10px;"></div>
+                    </div>
+                </div>
+
+                <div id="tab-supervisors" class="tab-content">
+                    <div class="section-box">
+                        <div class="flex-row">
+                            <input type="text" id="newSupervisor" placeholder="مشرف واحد" style="flex:2">
+                            <button id="addSupervisorBtn">➕ إضافة مشرف</button>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <textarea id="batchSupervisors" rows="4" placeholder="أسماء المشرفين (كل اسم في سطر جديد)" style="width:100%"></textarea>
+                            <button id="addBatchSupervisorsBtn" class="btn-purple">📦 إضافة مجموعة</button>
+                        </div>
+                        <div id="supervisorsList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+                <div id="tab-titles" class="tab-content">
+                    <div class="section-box">
+                        <div class="flex-row">
+                            <select id="targetSpecialtyForTitle" style="flex:1"></select>
+                            <input type="text" id="newTitle" placeholder="عنوان واحد" style="flex:2">
+                            <button id="addTitleBtn">➕ إضافة عنوان</button>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <textarea id="batchTitles" rows="4" placeholder="عناوين المذكرات (كل عنوان في سطر جديد)" style="width:100%"></textarea>
+                            <button id="addBatchTitlesBtn" class="btn-purple">📦 إضافة مجموعة</button>
+                        </div>
+                        <div id="titlesList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+                <div class="flex-row" style="margin-top: 15px;">
+                    <button id="changeCodeBtn" class="btn-warning">🔑 تغيير رمز الدخول</button>
+                    <button id="resetAllBtn" class="btn-danger">⚠️ إعادة ضبط الكل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة تعديل الطالب -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3>✏️ تعديل بيانات الطالب</h3>
+        <form id="editForm">
+            <input type="hidden" id="editIndex">
+            <label>الاسم:</label>
+            <input type="text" id="editFirstName" required>
+            <label>اللقب:</label>
+            <input type="text" id="editLastName" required>
+            <label>الزميل:</label>
+            <input type="text" id="editPartnerName">
+            <label>التخصص:</label>
+            <select id="editSpecialty" required></select>
+            <label>العنوان:</label>
+            <select id="editTitle" required></select>
+            <label>المشرف:</label>
+            <select id="editSupervisor" required></select>
+            <div class="flex-row">
+                <button type="submit" class="btn-success">💾 حفظ التعديلات</button>
+                <button type="button" id="cancelEditBtn" class="btn-danger">❌ إلغاء</button>
+            </div>
+        </form>
+        <div id="editMessage"></div>
+    </div>
+</div>
+
+<script>
+    // ========== البيانات الأساسية ==========
+    let adminPassword = "admin123";
+    let isAdminLoggedIn = false;
+    let specialties = {};
+    let supervisors = {};
+    let usedTitles = [];
+    let studentsRecords = [];
+    let requests = [];
+    let titleRequests = [];
+
+    // ========== تحميل البيانات ==========
+    function loadAllData() {
+        const savedSpecialties = localStorage.getItem("specialties_final");
+        if (savedSpecialties) specialties = JSON.parse(savedSpecialties);
+        else specialties = {
+            "علوم الحاسوب": ["الذكاء الاصطناعي", "أمن الشبكات", "تطوير التطبيقات"],
+            "إدارة أعمال": ["التسويق الرقمي", "ريادة الأعمال", "التمويل الصغير"],
+            "هندسة مدنية": ["تصميم الجسور", "إدارة المشاريع", "المواد المستدامة"]
+        };
+
+        const savedSupervisors = localStorage.getItem("supervisors_final");
+        if (savedSupervisors) supervisors = JSON.parse(savedSupervisors);
+        else supervisors = {
+            "د. أحمد حسن": { max: 3, current: 0 },
+            "د. سارة محمود": { max: 3, current: 0 },
+            "د. خالد علي": { max: 3, current: 0 }
+        };
+
+        const savedUsedTitles = localStorage.getItem("usedTitles_final");
+        if (savedUsedTitles) usedTitles = JSON.parse(savedUsedTitles);
+        else usedTitles = [];
+
+        const savedRecords = localStorage.getItem("studentsRecords_final");
+        if (savedRecords) studentsRecords = JSON.parse(savedRecords);
+        else studentsRecords = [];
+
+        const savedRequests = localStorage.getItem("requests_final");
+        if (savedRequests) requests = JSON.parse(savedRequests);
+        else requests = [];
+
+        const savedTitleRequests = localStorage.getItem("titleRequests_final");
+        if (savedTitleRequests) titleRequests = JSON.parse(savedTitleRequests);
+        else titleRequests = [];
+
+        const savedPassword = localStorage.getItem("adminPassword_final");
+        if (savedPassword) adminPassword = savedPassword;
+
+        updateUI();
+    }
+
+    function saveAllData() {
+        localStorage.setItem("specialties_final", JSON.stringify(specialties));
+        localStorage.setItem("supervisors_final", JSON.stringify(supervisors));
+        localStorage.setItem("usedTitles_final", JSON.stringify(usedTitles));
+        localStorage.setItem("studentsRecords_final", JSON.stringify(studentsRecords));
+        localStorage.setItem("requests_final", JSON.stringify(requests));
+        localStorage.setItem("titleRequests_final", JSON.stringify(titleRequests));
+        localStorage.setItem("adminPassword_final", adminPassword);
+    }
+
+    // ========== دوال التحقق ==========
+    function isStudentDuplicate(firstName, lastName, excludeIndex = -1) {
+        return studentsRecords.find((s, i) => i !== excludeIndex && s.firstName === firstName && s.lastName === lastName);
+    }
+    
+    function isPartnerAlreadyLinked(partnerName, excludeIndex = -1) {
+        if (!partnerName) return { exists: false };
+        const existing = studentsRecords.find((s, i) => i !== excludeIndex && s.partner && s.partner === partnerName);
+        if (existing) return { exists: true, student: existing };
+        return { exists: false };
+    }
+
+    // ========== إضافة عنوان جديد ==========
+    function proposeNewTitle() {
+        const specialty = document.getElementById("specialty").value;
+        const newTitle = document.getElementById("newTitleInput").value.trim();
+        const msgDiv = document.getElementById("newTitleMessage");
+        
+        if (!specialty) {
+            msgDiv.innerHTML = '<span style="color: #e74c3c;">❌ يرجى اختيار التخصص أولاً</span>';
+            return;
+        }
+        
+        if (!newTitle) {
+            msgDiv.innerHTML = '<span style="color: #e74c3c;">❌ يرجى إدخال عنوان المذكرة</span>';
+            return;
+        }
+        
+        if (specialties[specialty] && specialties[specialty].includes(newTitle)) {
+            msgDiv.innerHTML = '<span style="color: #e74c3c;">⚠️ هذا العنوان موجود بالفعل</span>';
+            return;
+        }
+        
+        const existingRequest = titleRequests.find(r => r.specialty === specialty && r.title === newTitle && r.status === "pending");
+        if (existingRequest) {
+            msgDiv.innerHTML = '<span style="color: #f39c12;">⏳ هذا العنوان قيد المراجعة</span>';
+            return;
+        }
+        
+        const newRequest = {
+            id: Date.now(),
+            specialty: specialty,
+            title: newTitle,
+            proposedBy: document.getElementById("firstName").value || "غير محدد",
+            status: "pending",
+            timestamp: new Date().toLocaleString('ar-EG')
+        };
+        
+        titleRequests.unshift(newRequest);
+        saveAllData();
+        
+        msgDiv.innerHTML = '<span style="color: #27ae60;">✅ تم إرسال طلب إضافة العنوان بنجاح</span>';
+        document.getElementById("newTitleInput").value = "";
+        
+        if (isAdminLoggedIn) displayTitleRequestsList();
+        setTimeout(() => msgDiv.innerHTML = "", 4000);
+    }
+    
+    function displayTitleRequestsList() {
+        const container = document.getElementById("titleRequestsList");
+        if (!container) return;
+        
+        if (titleRequests.length === 0) {
+            container.innerHTML = "<div style='text-align:center; padding:30px; color:#999;'>📭 لا توجد طلبات</div>";
+            return;
+        }
+        
+        let html = '';
+        titleRequests.forEach((req, idx) => {
+            const statusClass = req.status === "pending" ? "status-pending" : (req.status === "approved" ? "status-approved" : "status-rejected");
+            const statusText = req.status === "pending" ? "⏳ قيد المراجعة" : (req.status === "approved" ? "✅ تمت الموافقة" : "❌ مرفوض");
+            html += `
+                <div class="title-request-card ${req.status}">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                        <strong>📌 ${idx + 1} - طلب إضافة عنوان</strong>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div style="margin-top: 8px;">
+                        📚 <strong>التخصص:</strong> ${req.specialty}<br>
+                        📖 <strong>العنوان المقترح:</strong> "${req.title}"<br>
+                        👤 <strong>مقدم الطلب:</strong> ${req.proposedBy}<br>
+                        📅 <strong>تاريخ الإرسال:</strong> ${req.timestamp}
+                    </div>
+                    ${req.status === "pending" ? `
+                    <div style="margin-top: 8px;">
+                        <button class="approve-btn" onclick="approveTitleRequest(${req.id})">✅ قبول وإضافة</button>
+                        <button class="delete-btn" onclick="rejectTitleRequest(${req.id})">❌ رفض</button>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+    
+    window.approveTitleRequest = function(id) {
+        const request = titleRequests.find(r => r.id === id);
+        if (!request) return;
+        
+        if (!specialties[request.specialty]) specialties[request.specialty] = [];
+        
+        if (!specialties[request.specialty].includes(request.title)) {
+            specialties[request.specialty].push(request.title);
+            specialties[request.specialty].sort((a, b) => a.localeCompare(b, 'ar'));
+        }
+        
+        request.status = "approved";
+        saveAllData();
+        updateSpecialtiesDropdowns();
+        updateTitlesDropdown();
+        displayTitleRequestsList();
+        displayTitlesList();
+        showMessage(`✅ تمت الموافقة على إضافة "${request.title}"`, "success");
+    };
+    
+    window.rejectTitleRequest = function(id) {
+        if (!confirm("⚠️ رفض هذا الطلب؟")) return;
+        const request = titleRequests.find(r => r.id === id);
+        if (request) {
+            request.status = "rejected";
+            saveAllData();
+            displayTitleRequestsList();
+            showMessage(`❌ تم رفض طلب "${request.title}"`, "warning");
+        }
+    };
+
+    // ========== البحث ==========
+    function searchStudentRecords(searchTerm) {
+        if (!searchTerm || searchTerm.trim() === "") return [];
+        const term = searchTerm.trim().toLowerCase();
+        return studentsRecords.filter(record => {
+            return `${record.firstName} ${record.lastName}`.toLowerCase().includes(term) ||
+                   record.firstName.toLowerCase().includes(term) ||
+                   record.lastName.toLowerCase().includes(term) ||
+                   (record.partner || "").toLowerCase().includes(term) ||
+                   record.specialty.toLowerCase().includes(term) ||
+                   record.title.toLowerCase().includes(term) ||
+                   record.supervisor.toLowerCase().includes(term);
+        });
+    }
+
+    function displaySearchResults() {
+        const searchTerm = document.getElementById("searchName").value;
+        const resultsContainer = document.getElementById("searchResult");
+        
+        if (!searchTerm.trim()) {
+            resultsContainer.innerHTML = '<div class="message info">🔍 اكتب أي معلومة للبحث</div>';
+            return;
+        }
+        
+        const results = searchStudentRecords(searchTerm);
+        
+        if (results.length === 0) {
+            resultsContainer.innerHTML = `<div class="message success">✅ لم يتم العثور على نتائج</div>`;
+            return;
+        }
+        
+        let html = `<div class="message info">🔍 ${results.length} نتيجة:</div>`;
+        results.forEach((record, idx) => {
+            html += `
+                <div class="search-result-card">
+                    <strong>📌 ${idx + 1}:</strong><br>
+                    👤 ${record.firstName} ${record.lastName}<br>
+                    👥 الزميل: ${record.partner || "لا يوجد"}<br>
+                    📚 ${record.specialty}<br>
+                    📖 ${record.title}<br>
+                    👨‍🏫 ${record.supervisor}<br>
+                    📅 ${record.timestamp}
+                </div>
+            `;
+        });
+        resultsContainer.innerHTML = html;
+    }
+
+    // ========== طلبات التغيير ==========
+    function submitComplaint(e) {
+        e.preventDefault();
+        const name = document.getElementById("complaintName").value.trim();
+        const type = document.getElementById("complaintType").value;
+        const details = document.getElementById("complaintDetails").value.trim();
+        const msgDiv = document.getElementById("complaintMessage");
+
+        if (!name || !type || !details) {
+            msgDiv.innerHTML = '<div class="message error">❌ جميع الحقول مطلوبة</div>';
+            return;
+        }
+
+        const newRequest = {
+            id: Date.now(),
+            name: name,
+            type: type,
+            details: details,
+            status: "pending",
+            timestamp: new Date().toLocaleString('ar-EG'),
+            response: ""
+        };
+        
+        requests.unshift(newRequest);
+        saveAllData();
+        
+        msgDiv.innerHTML = '<div class="message success">✅ تم إرسال طلبك بنجاح</div>';
+        document.getElementById("complaintForm").reset();
+        
+        if (isAdminLoggedIn) displayRequestsList();
+        setTimeout(() => msgDiv.innerHTML = "", 4000);
+    }
+    
+    function displayRequestsList() {
+        const container = document.getElementById("requestsList");
+        if (!container) return;
+        
+        if (requests.length === 0) {
+            container.innerHTML = "<div style='text-align:center; padding:30px; color:#999;'>📭 لا توجد طلبات</div>";
+            return;
+        }
+        
+        let html = '';
+        requests.forEach((req, idx) => {
+            const statusClass = req.status === "pending" ? "status-pending" : "status-approved";
+            const statusText = req.status === "pending" ? "⏳ قيد الانتظار" : "✅ تمت المعالجة";
+            html += `
+                <div class="request-card ${req.status}">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                        <strong>📌 ${idx + 1} - ${req.type}</strong>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div style="margin-top: 8px;">
+                        👤 ${req.name}<br>
+                        📝 ${req.details.substring(0, 100)}${req.details.length > 100 ? '...' : ''}<br>
+                        📅 ${req.timestamp}
+                    </div>
+                    <div style="margin-top: 8px;">
+                        <button class="edit-btn" onclick="viewRequest(${req.id})">👁️ عرض</button>
+                        <button class="delete-btn" onclick="deleteRequest(${req.id})">🗑️ حذف</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+    
+    window.viewRequest = function(id) {
+        const request = requests.find(r => r.id === id);
+        if (!request) return;
+        
+        alert(`الطلب: ${request.type}\n\nالمرسل: ${request.name}\n\nالتفاصيل: ${request.details}\n\nالتاريخ: ${request.timestamp}`);
+    };
+    
+    window.deleteRequest = function(id) {
+        if (!confirm("⚠️ حذف هذا الطلب؟")) return;
+        const index = requests.findIndex(r => r.id === id);
+        if (index !== -1) {
+            requests.splice(index, 1);
+            saveAllData();
+            displayRequestsList();
+            showMessage("✅ تم الحذف", "success");
+        }
+    };
+    
+    function exportRequestsToExcel() {
+        if (requests.length === 0) return alert("لا توجد طلبات");
+        let data = requests.map(r => ({
+            'الاسم': r.name,
+            'نوع الطلب': r.type,
+            'التفاصيل': r.details,
+            'التاريخ': r.timestamp,
+            'الحالة': r.status === "pending" ? "قيد الانتظار" : "تمت المعالجة"
+        }));
+        let ws = XLSX.utils.json_to_sheet(data);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "الطلبات");
+        XLSX.writeFile(wb, `طلبات_${new Date().toISOString().slice(0,19)}.xlsx`);
+        showMessage("✅ تم التصدير", "success");
+    }
+    
+    function exportTitleRequestsToExcel() {
+        if (titleRequests.length === 0) return alert("لا توجد طلبات");
+        let data = titleRequests.map(r => ({
+            'التخصص': r.specialty,
+            'العنوان المقترح': r.title,
+            'مقدم الطلب': r.proposedBy,
+            'التاريخ': r.timestamp,
+            'الحالة': r.status === "pending" ? "قيد المراجعة" : (r.status === "approved" ? "تمت الموافقة" : "مرفوض")
+        }));
+        let ws = XLSX.utils.json_to_sheet(data);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "طلبات_العناوين");
+        XLSX.writeFile(wb, `طلبات_عناوين_${new Date().toISOString().slice(0,19)}.xlsx`);
+        showMessage("✅ تم التصدير", "success");
+    }
+
+    // ========== تحديث الواجهة ==========
+    function updateUI() {
+        updateSpecialtiesDropdowns();
+        updateTitlesDropdown();
+        updateSupervisorsDropdown();
+        if (isAdminLoggedIn) {
+            displaySpecialtiesList();
+            displaySupervisorsList();
+            displayTitlesList();
+            displayRecords();
+            displayRequestsList();
+            displayTitleRequestsList();
+        }
+    }
+
+    function updateSpecialtiesDropdowns() {
+        const specialtySelect = document.getElementById("specialty");
+        const targetSpecialty = document.getElementById("targetSpecialtyForTitle");
+        const editSpecialty = document.getElementById("editSpecialty");
+        let spList = Object.keys(specialties);
+        
+        specialtySelect.innerHTML = '<option value="">-- اختر تخصصك --</option>';
+        targetSpecialty.innerHTML = '<option value="">-- اختر تخصصاً --</option>';
+        
+        spList.forEach(sp => {
+            specialtySelect.appendChild(new Option(sp, sp));
+            targetSpecialty.appendChild(new Option(sp, sp));
+        });
+        
+        if (editSpecialty) {
+            editSpecialty.innerHTML = '';
+            spList.forEach(sp => editSpecialty.appendChild(new Option(sp, sp)));
+        }
+    }
+
+    function getAvailableTitles(specialty) {
+        if (!specialty || !specialties[specialty]) return [];
+        return specialties[specialty].filter(title => !usedTitles.includes(title));
+    }
+
+    function updateTitlesDropdown() {
+        const specialty = document.getElementById("specialty").value;
+        const titleSelect = document.getElementById("titleSelect");
+        if (!specialty) {
+            titleSelect.innerHTML = '<option value="">-- اختر التخصص أولاً --</option>';
+            return;
+        }
+        const available = getAvailableTitles(specialty);
+        titleSelect.innerHTML = '<option value="">-- اختر عنواناً --</option>';
+        if (available.length === 0) titleSelect.innerHTML = '<option value="">⚠️ لا توجد عناوين متاحة</option>';
+        else available.forEach(title => titleSelect.appendChild(new Option(title, title)));
+    }
+
+    function updateSupervisorsDropdown() {
+        const supervisorSelect = document.getElementById("supervisorSelect");
+        supervisorSelect.innerHTML = '<option value="">-- اختر مشرفاً --</option>';
+        let has = false;
+        for (const [name, data] of Object.entries(supervisors)) {
+            if (data.current < data.max) {
+                has = true;
+                supervisorSelect.appendChild(new Option(`${name} (${data.current}/${data.max})`, name));
+            }
+        }
+        if (!has) supervisorSelect.innerHTML = '<option value="">❌ لا يوجد مشرف متاح</option>';
+    }
+
+    function displaySpecialtiesList() {
+        const container = document.getElementById("specialtiesList");
+        if (!container) return;
+        if (Object.keys(specialties).length === 0) {
+            container.innerHTML = "<p style='color:#999;'>لا توجد تخصصات</p>";
+            return;
+        }
+        let html = '<div style="display:flex; flex-wrap:wrap; gap:10px;">';
+        for (let sp in specialties) {
+            html += `<div style="background:#ecf0f1; padding:8px 12px; border-radius:20px;">
+                        <strong>${sp}</strong> <span class="counter-badge">${specialties[sp].length}</span>
+                        <button class="delete-btn" onclick="deleteSpecialty('${sp.replace(/'/g, "\\'")}')">✖</button>
+                     </div>`;
+        }
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function displaySupervisorsList() {
+        const container = document.getElementById("supervisorsList");
+        if (!container) return;
+        if (Object.keys(supervisors).length === 0) {
+            container.innerHTML = "<p style='color:#999;'>لا يوجد مشرفين</p>";
+            return;
+        }
+        let html = '<div style="display:flex; flex-wrap:wrap; gap:10px;">';
+        for (let [name, data] of Object.entries(supervisors)) {
+            html += `<div style="background:#ecf0f1; padding:8px 12px; border-radius:20px;">
+                        <strong>${name}</strong> <span class="counter-badge">${data.current}/${data.max}</span>
+                        <button class="delete-btn" onclick="deleteSupervisor('${name.replace(/'/g, "\\'")}')">✖</button>
+                     </div>`;
+        }
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function displayTitlesList() {
+        const container = document.getElementById("titlesList");
+        if (!container) return;
+        if (Object.keys(specialties).length === 0) {
+            container.innerHTML = "<p style='color:#999;'>لا توجد تخصصات</p>";
+            return;
+        }
+        let html = '';
+        for (let sp in specialties) {
+            html += `<div style="margin-bottom:20px; border:1px solid #eee; padding:10px; border-radius:10px;">
+                        <div style="background:#34495e; color:white; padding:5px 10px; border-radius:5px; display:inline-block; margin-bottom:10px;">📚 ${sp}</div>
+                        <div>`;
+            if (specialties[sp].length === 0) html += `<span style="color:#999;">لا توجد عناوين</span>`;
+            else specialties[sp].forEach(title => {
+                let isUsed = usedTitles.includes(title);
+                html += `<span style="background:${isUsed ? '#f8d7da' : '#d4edda'}; padding:5px 12px; border-radius:20px; margin:5px; display:inline-block;">
+                            ${title} ${isUsed ? '✓' : ''}
+                            <button class="delete-btn" onclick="deleteTitle('${sp.replace(/'/g, "\\'")}', '${title.replace(/'/g, "\\'")}')">✖</button>
+                        </span>`;
+            });
+            html += `</div></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    window.deleteTitle = function(specialty, title) {
+        if (!confirm(`⚠️ حذف العنوان "${title}"؟`)) return;
+        const titleIndex = specialties[specialty].indexOf(title);
+        if (titleIndex !== -1) specialties[specialty].splice(titleIndex, 1);
+        const usedIndex = usedTitles.indexOf(title);
+        if (usedIndex !== -1) usedTitles.splice(usedIndex, 1);
+        saveAllData();
+        loadAllData();
+        showMessage(`✅ تم حذف "${title}"`, "success");
+    };
+
+    window.deleteSpecialty = function(specialty) {
+        if (!confirm(`⚠️ حذف تخصص "${specialty}"؟`)) return;
+        if (specialties[specialty]) {
+            specialties[specialty].forEach(title => {
+                const usedIndex = usedTitles.indexOf(title);
+                if (usedIndex !== -1) usedTitles.splice(usedIndex, 1);
+            });
+        }
+        delete specialties[specialty];
+        saveAllData();
+        loadAllData();
+        showMessage(`✅ تم حذف "${specialty}"`, "success");
+    };
+
+    window.deleteSupervisor = function(name) {
+        if (!confirm(`⚠️ حذف المشرف "${name}"؟`)) return;
+        delete supervisors[name];
+        saveAllData();
+        loadAllData();
+        showMessage(`✅ تم حذف "${name}"`, "success");
+    };
+
+    window.deleteStudentRecord = function(index) {
+        if (!confirm("⚠️ حذف تسجيل الطالب؟")) return;
+        let record = studentsRecords[index];
+        let titleIndex = usedTitles.indexOf(record.title);
+        if (titleIndex !== -1) usedTitles.splice(titleIndex, 1);
+        if (supervisors[record.supervisor]) {
+            supervisors[record.supervisor].current = Math.max(0, supervisors[record.supervisor].current - 1);
+        }
+        studentsRecords.splice(index, 1);
+        saveAllData();
+        loadAllData();
+        showMessage("✅ تم الحذف", "success");
+    };
+
+    window.editStudentRecord = function(index) {
+        const record = studentsRecords[index];
+        document.getElementById("editIndex").value = index;
+        document.getElementById("editFirstName").value = record.firstName;
+        document.getElementById("editLastName").value = record.lastName;
+        document.getElementById("editPartnerName").value = record.partner || "";
+        
+        const editSpecialty = document.getElementById("editSpecialty");
+        editSpecialty.innerHTML = '';
+        Object.keys(specialties).forEach(sp => {
+            let opt = new Option(sp, sp);
+            if (sp === record.specialty) opt.selected = true;
+            editSpecialty.appendChild(opt);
+        });
+        
+        updateEditTitlesDropdown(record.specialty, record.title);
+        updateEditSupervisorsDropdown(record.supervisor);
+        
+        editSpecialty.onchange = () => updateEditTitlesDropdown(editSpecialty.value, "");
+        
+        document.getElementById("editModal").style.display = "flex";
+    };
+
+    function updateEditTitlesDropdown(specialty, selectedTitle) {
+        const titleSelect = document.getElementById("editTitle");
+        if (!specialty || !specialties[specialty]) {
+            titleSelect.innerHTML = '<option value="">-- اختر تخصصاً أولاً --</option>';
+            return;
+        }
+        const available = specialties[specialty].filter(t => !usedTitles.includes(t) || t === selectedTitle);
+        titleSelect.innerHTML = '<option value="">-- اختر عنواناً --</option>';
+        available.forEach(title => {
+            let opt = new Option(title, title);
+            if (title === selectedTitle) opt.selected = true;
+            titleSelect.appendChild(opt);
+        });
+    }
+
+    function updateEditSupervisorsDropdown(selectedSupervisor) {
+        const supervisorSelect = document.getElementById("editSupervisor");
+        supervisorSelect.innerHTML = '<option value="">-- اختر مشرفاً --</option>';
+        for (const [name, data] of Object.entries(supervisors)) {
+            let opt = new Option(`${name} (${data.current}/${data.max})`, name);
+            if (name === selectedSupervisor) opt.selected = true;
+            supervisorSelect.appendChild(opt);
+        }
+    }
+
+    function saveEdit(e) {
+        e.preventDefault();
+        const index = parseInt(document.getElementById("editIndex").value);
+        const oldRecord = studentsRecords[index];
+        const newFirstName = document.getElementById("editFirstName").value.trim();
+        const newLastName = document.getElementById("editLastName").value.trim();
+        const newPartner = document.getElementById("editPartnerName").value.trim();
+        const newSpecialty = document.getElementById("editSpecialty").value;
+        const newTitle = document.getElementById("editTitle").value;
+        const newSupervisor = document.getElementById("editSupervisor").value;
+        
+        if (!newFirstName || !newLastName) {
+            document.getElementById("editMessage").innerHTML = '<div class="message error">الاسم واللقب مطلوبان</div>';
+            return;
+        }
+        
+        const duplicate = isStudentDuplicate(newFirstName, newLastName, index);
+        if (duplicate) {
+            document.getElementById("editMessage").innerHTML = '<div class="message error">هذا الاسم مسجل لطالب آخر</div>';
+            return;
+        }
+        
+        if (newPartner) {
+            const partnerLinked = isPartnerAlreadyLinked(newPartner, index);
+            if (partnerLinked.exists) {
+                document.getElementById("editMessage").innerHTML = `<div class="message error">الزميل "${newPartner}" مرتبط بالفعل بطالب آخر</div>`;
+                return;
+            }
+        }
+        
+        const oldTitle = oldRecord.title;
+        const oldSupervisor = oldRecord.supervisor;
+        
+        if (oldTitle !== newTitle) {
+            const titleIndex = usedTitles.indexOf(oldTitle);
+            if (titleIndex !== -1) usedTitles.splice(titleIndex, 1);
+            usedTitles.push(newTitle);
+        }
+        
+        if (oldSupervisor !== newSupervisor) {
+            if (supervisors[oldSupervisor]) supervisors[oldSupervisor].current--;
+            if (supervisors[newSupervisor]) supervisors[newSupervisor].current++;
+        }
+        
+        studentsRecords[index] = {
+            ...oldRecord,
+            firstName: newFirstName,
+            lastName: newLastName,
+            partner: newPartner,
+            specialty: newSpecialty,
+            title: newTitle,
+            supervisor: newSupervisor,
+            timestamp: new Date().toLocaleString('ar-EG') + " (تم التعديل)"
+        };
+        
+        saveAllData();
+        loadAllData();
+        document.getElementById("editModal").style.display = "none";
+        showMessage("✅ تم التعديل بنجاح", "success");
+    }
+
+    function displayRecords() {
+        const container = document.getElementById("recordsTable");
+        if (!container) return;
+        
+        if (studentsRecords.length === 0) {
+            container.innerHTML = "<div style='text-align:center; padding:30px; color:#999;'>📭 لا توجد تسجيلات</div>";
+            return;
+        }
+        
+        const searchTerm = document.getElementById("searchStudentInput")?.value.toLowerCase() || "";
+        let filtered = studentsRecords;
+        
+        if (searchTerm) {
+            filtered = studentsRecords.filter(s => 
+                s.firstName.toLowerCase().includes(searchTerm) ||
+                s.lastName.toLowerCase().includes(searchTerm) ||
+                (s.partner && s.partner.toLowerCase().includes(searchTerm)) ||
+                s.specialty.toLowerCase().includes(searchTerm) ||
+                s.title.toLowerCase().includes(searchTerm) ||
+                s.supervisor.toLowerCase().includes(searchTerm)
+            );
+        }
+        
+        let html = `<table><thead><tr><th>#</th><th>الاسم</th><th>اللقب</th><th>الزميل</th><th>التخصص</th><th>العنوان</th><th>المشرف</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody>`;
+        
+        filtered.forEach((rec, idx) => {
+            const originalIndex = studentsRecords.findIndex(s => s === rec);
+            html += `<tr>
+                        <td>${idx+1}</td>
+                        <td><strong>${rec.firstName}</strong></td>
+                        <td>${rec.lastName}</td>
+                        <td>${rec.partner || '—'}</td>
+                        <td>${rec.specialty}</td>
+                        <td style="text-align:right;">${rec.title}</td>
+                        <td>${rec.supervisor}</td>
+                        <td style="font-size:10px;">${rec.timestamp}</td>
+                        <td>
+                            <button class="edit-btn" onclick="editStudentRecord(${originalIndex})">✏️</button>
+                            <button class="delete-btn" onclick="deleteStudentRecord(${originalIndex})">🗑️</button>
+                        </td>
+                     </tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    function showMessage(msg, type) {
+        const msgDiv = document.getElementById("formMessage");
+        msgDiv.innerHTML = `<div class="message ${type}">${msg}</div>`;
+        setTimeout(() => { msgDiv.innerHTML = ""; }, 4000);
+    }
+
+    // ========== تسجيل طالب جديد ==========
+    function registerStudent(e) {
+        e.preventDefault();
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const partner = document.getElementById("partnerName").value.trim();
+        const specialty = document.getElementById("specialty").value;
+        const selectedTitle = document.getElementById("titleSelect").value;
+        const selectedSupervisor = document.getElementById("supervisorSelect").value;
+        const msgDiv = document.getElementById("formMessage");
+
+        if (!firstName || !lastName) {
+            return msgDiv.innerHTML = '<div class="message error">❌ الاسم واللقب مطلوبان</div>';
+        }
+        if (!specialty) return msgDiv.innerHTML = '<div class="message error">❌ اختر التخصص</div>';
+        if (!selectedTitle) return msgDiv.innerHTML = '<div class="message error">❌ اختر عنواناً</div>';
+        if (!selectedSupervisor) return msgDiv.innerHTML = '<div class="message error">❌ اختر مشرفاً</div>';
+
+        const duplicateStudent = isStudentDuplicate(firstName, lastName);
+        if (duplicateStudent) {
+            return msgDiv.innerHTML = `<div class="message error">⚠️ الطالب "${firstName} ${lastName}" مسجل مسبقاً!</div>`;
+        }
+        
+        if (partner) {
+            const partnerLinked = isPartnerAlreadyLinked(partner);
+            if (partnerLinked.exists) {
+                return msgDiv.innerHTML = `<div class="message error">❌ الزميل "${partner}" مرتبط بالفعل بطالب آخر</div>`;
+            }
+        }
+
+        if (!getAvailableTitles(specialty).includes(selectedTitle)) {
+            msgDiv.innerHTML = '<div class="message error">❌ العنوان تم اختياره مسبقاً</div>';
+            updateTitlesDropdown(); return;
+        }
+        if (supervisors[selectedSupervisor].current >= supervisors[selectedSupervisor].max) {
+            msgDiv.innerHTML = '<div class="message error">❌ المشرف بلغ الحد الأقصى (3 إشرافات)</div>';
+            updateSupervisorsDropdown(); return;
+        }
+
+        usedTitles.push(selectedTitle);
+        supervisors[selectedSupervisor].current += 1;
+        studentsRecords.push({
+            firstName, lastName, partner, specialty,
+            title: selectedTitle, supervisor: selectedSupervisor,
+            timestamp: new Date().toLocaleString('ar-EG')
+        });
+        saveAllData();
+        updateTitlesDropdown();
+        updateSupervisorsDropdown();
+        msgDiv.innerHTML = '<div class="message success">✅ تم تسجيل المذكرة بنجاح</div>';
+        document.getElementById("studentForm").reset();
+        document.getElementById("titleSelect").innerHTML = '<option value="">-- اختر عنواناً --</option>';
+        if (isAdminLoggedIn) displayRecords();
+        setTimeout(() => msgDiv.innerHTML = "", 4000);
+    }
+
+    // ========== دوال الإدارة ==========
+    function addBatchSupervisors() {
+        const batchText = document.getElementById("batchSupervisors").value;
+        if (!batchText.trim()) return alert("أدخل أسماء المشرفين");
+        let names = batchText.split(/\r?\n/).map(n => n.trim()).filter(n => n !== "");
+        names = [...new Set(names)];
+        let added = 0;
+        names.forEach(name => {
+            if (!supervisors[name]) {
+                supervisors[name] = { max: 3, current: 0 };
+                added++;
+            }
+        });
+        if (added) { saveAllData(); loadAllData(); alert(`✅ تم إضافة ${added} مشرف`); }
+        else alert("جميع الأسماء موجودة");
+        document.getElementById("batchSupervisors").value = "";
+    }
+
+    function addBatchTitles() {
+        const specialty = document.getElementById("targetSpecialtyForTitle").value;
+        if (!specialty) return alert("اختر التخصص أولاً");
+        const batchText = document.getElementById("batchTitles").value;
+        if (!batchText.trim()) return alert("أدخل العناوين");
+        let titles = batchText.split(/\r?\n/).map(t => t.trim()).filter(t => t !== "");
+        titles = [...new Set(titles)];
+        let existing = specialties[specialty] || [];
+        let added = titles.filter(t => !existing.includes(t));
+        if (added.length) {
+            specialties[specialty] = [...existing, ...added];
+            specialties[specialty].sort((a, b) => a.localeCompare(b, 'ar'));
+            saveAllData(); loadAllData();
+            alert(`✅ تم إضافة ${added.length} عنوان`);
+        } else alert("جميع العناوين موجودة");
+        document.getElementById("batchTitles").value = "";
+    }
+
+    function addSpecialty() {
+        let newSp = document.getElementById("newSpecialty").value.trim();
+        if (!newSp) return alert("أدخل اسم التخصص");
+        if (specialties[newSp]) return alert("التخصص موجود");
+        specialties[newSp] = [];
+        saveAllData(); loadAllData();
+        document.getElementById("newSpecialty").value = "";
+    }
+
+    function addSupervisor() {
+        let name = document.getElementById("newSupervisor").value.trim();
+        if (!name) return alert("أدخل اسم المشرف");
+        if (supervisors[name]) return alert("المشرف موجود");
+        supervisors[name] = { max: 3, current: 0 };
+        saveAllData(); loadAllData();
+        document.getElementById("newSupervisor").value = "";
+    }
+
+    function addSingleTitle() {
+        let specialty = document.getElementById("targetSpecialtyForTitle").value;
+        let newTitle = document.getElementById("newTitle").value.trim();
+        if (!specialty) return alert("اختر التخصص");
+        if (!newTitle) return alert("أدخل العنوان");
+        if (!specialties[specialty]) specialties[specialty] = [];
+        if (specialties[specialty].includes(newTitle)) return alert("العنوان موجود");
+        specialties[specialty].push(newTitle);
+        specialties[specialty].sort((a, b) => a.localeCompare(b, 'ar'));
+        saveAllData(); loadAllData();
+        document.getElementById("newTitle").value = "";
+    }
+
+    function resetAll() {
+        if (!confirm("⚠️ حذف كل البيانات؟")) return;
+        localStorage.clear();
+        location.reload();
+    }
+
+    function changeAdminCode() {
+        let newCode = prompt("رمز الدخول الجديد:");
+        if (newCode && newCode.trim()) {
+            adminPassword = newCode.trim();
+            saveAllData();
+            alert("✅ تم تغيير رمز الدخول");
+        }
+    }
+
+    function loginAdmin() {
+        let code = document.getElementById("adminCode").value;
+        if (code === adminPassword) {
+            isAdminLoggedIn = true;
+            document.getElementById("adminPanel").style.display = "block";
+            document.getElementById("loginAdminBtn").style.display = "none";
+            document.getElementById("logoutAdminBtn").style.display = "inline-block";
+            displayRecords(); displaySpecialtiesList(); displaySupervisorsList(); displayTitlesList(); 
+            displayRequestsList(); displayTitleRequestsList();
+            showMessage("✅ تم تسجيل الدخول بنجاح", "success");
+        } else {
+            alert("❌ رمز خاطئ");
+        }
+    }
+
+    function logoutAdmin() {
+        isAdminLoggedIn = false;
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("loginAdminBtn").style.display = "inline-block";
+        document.getElementById("logoutAdminBtn").style.display = "none";
+        showMessage("تم تسجيل الخروج", "success");
+    }
+
+    function togglePassword() {
+        let pwd = document.getElementById("adminCode");
+        let icon = document.getElementById("togglePassword");
+        if (pwd.type === "password") { 
+            pwd.type = "text"; 
+            icon.classList.replace("fa-eye", "fa-eye-slash"); 
+        } else { 
+            pwd.type = "password"; 
+            icon.classList.replace("fa-eye-slash", "fa-eye"); 
+        }
+    }
+
+    function exportToExcel() {
+        if (studentsRecords.length === 0) return alert("لا توجد بيانات");
+        let data = studentsRecords.map(r => ({ 
+            'الاسم': r.firstName, 'اللقب': r.lastName,
+            'الزميل': r.partner || '', 'التخصص': r.specialty, 
+            'العنوان': r.title, 'المشرف': r.supervisor, 'التاريخ': r.timestamp 
+        }));
+        let ws = XLSX.utils.json_to_sheet(data);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "الطلاب");
+        XLSX.writeFile(wb, `طلاب_${new Date().toISOString().slice(0,19)}.xlsx`);
+        showMessage("✅ تم تصدير الملف", "success");
+    }
+
+    function copyCSV() {
+        if (studentsRecords.length === 0) return alert("لا توجد بيانات");
+        let csv = [["الاسم","اللقب","الزميل","التخصص","العنوان","المشرف","التاريخ"]];
+        studentsRecords.forEach(r => csv.push([r.firstName, r.lastName, r.partner || '', r.specialty, r.title, r.supervisor, r.timestamp]));
+        navigator.clipboard.writeText(csv.map(row => row.join(",")).join("\n"));
+        alert("✅ تم نسخ البيانات");
+    }
+
+    function refreshRecords() { displayRecords(); }
+    function clearSearch() { 
+        document.getElementById("searchName").value = ""; 
+        document.getElementById("searchResult").innerHTML = '<div class="message info">🔍 اكتب أي معلومة للبحث</div>';
+    }
+
+    function initTabs() {
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+                if (tab.dataset.tab === 'students') displayRecords();
+                else if (tab.dataset.tab === 'titleRequests') displayTitleRequestsList();
+                else if (tab.dataset.tab === 'requests') displayRequestsList();
+                else if (tab.dataset.tab === 'specialties') displaySpecialtiesList();
+                else if (tab.dataset.tab === 'supervisors') displaySupervisorsList();
+                else if (tab.dataset.tab === 'titles') displayTitlesList();
+            });
+        });
+    }
+
+    // ========== ربط الأحداث ==========
+    document.getElementById("specialty").addEventListener("change", updateTitlesDropdown);
+    document.getElementById("studentForm").addEventListener("submit", registerStudent);
+    document.getElementById("proposeNewTitleBtn").addEventListener("click", proposeNewTitle);
+    document.getElementById("complaintForm").addEventListener("submit", submitComplaint);
+    document.getElementById("loginAdminBtn").onclick = loginAdmin;
+    document.getElementById("logoutAdminBtn").onclick = logoutAdmin;
+    document.getElementById("togglePassword").onclick = togglePassword;
+    document.getElementById("exportExcelBtn").onclick = exportToExcel;
+    document.getElementById("exportRequestsExcelBtn").onclick = exportRequestsToExcel;
+    document.getElementById("exportTitleRequestsBtn").onclick = exportTitleRequestsToExcel;
+    document.getElementById("copyCSVBtn").onclick = copyCSV;
+    document.getElementById("refreshRecordsBtn").onclick = refreshRecords;
+    document.getElementById("refreshRequestsBtn").onclick = () => displayRequestsList();
+    document.getElementById("refreshTitleRequestsBtn").onclick = () => displayTitleRequestsList();
+    document.getElementById("addSpecialtyBtn").onclick = addSpecialty;
+    document.getElementById("addSupervisorBtn").onclick = addSupervisor;
+    document.getElementById("addTitleBtn").onclick = addSingleTitle;
+    document.getElementById("addBatchTitlesBtn").onclick = addBatchTitles;
+    document.getElementById("addBatchSupervisorsBtn").onclick = addBatchSupervisors;
+    document.getElementById("resetAllBtn").onclick = resetAll;
+    document.getElementById("changeCodeBtn").onclick = changeAdminCode;
+    document.getElementById("searchRecordBtn").onclick = displaySearchResults;
+    document.getElementById("clearSearchBtn").onclick = clearSearch;
+    document.getElementById("searchStudentInput")?.addEventListener("input", displayRecords);
+    document.getElementById("searchName").addEventListener("keypress", (e) => { if (e.key === "Enter") displaySearchResults(); });
+
+    document.getElementById("editForm").addEventListener("submit", saveEdit);
+    document.getElementById("cancelEditBtn").onclick = () => document.getElementById("editModal").style.display = "none";
+    document.querySelector(".close-modal").onclick = () => document.getElementById("editModal").style.display = "none";
+    window.onclick = (e) => { if (e.target === document.getElementById("editModal")) document.getElementById("editModal").style.display = "none"; };
+
+    initTabs();
+    loadAllData();
+</script>
+</body>
+</html>
